@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trie Visualizer | TrieSpell</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">🔤</div>
+        <span>TrieSpell</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="spell-checker.html">Spell Checker</a></li>
+        <li><a href="trie-visualizer.html" class="active">Trie Visualizer</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="spell-checker.html" class="nav-cta">Try Now →</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-title">Trie <span style="background:var(--gradient-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Visualizer</span></h1>
+      <p class="page-desc">Watch character-by-character Trie traversal in real time</p>
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom:80px;">
+
+    <!-- Stats -->
+    <div class="perf-panel">
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value" id="viz-dict-count">—</div>
+        <div class="stat-label">Words in Trie</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-value">O(n)</div>
+        <div class="stat-label">Search Time</div>
+        <div class="stat-complexity">n = word length</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">➕</div>
+        <div class="stat-value">O(n)</div>
+        <div class="stat-label">Insert Time</div>
+        <div class="stat-complexity">n = word length</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🌳</div>
+        <div class="stat-value">26</div>
+        <div class="stat-label">Max Children</div>
+        <div class="stat-complexity">Per node (a-z)</div>
+      </div>
+    </div>
+
+    <!-- Search Controls -->
+    <div class="checker-card viz-section">
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:20px;">🔍 Search in Trie</h2>
+      <div class="viz-controls">
+        <input
+          type="text"
+          id="viz-input"
+          class="text-input"
+          style="flex:1;min-width:200px;"
+          placeholder="Enter word to visualize (e.g. apple)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="viz-search-btn" class="btn btn-primary">Search & Visualize</button>
+      </div>
+      <div class="demo-words" id="demo-words"></div>
+    </div>
+
+    <!-- Search Path Visualization -->
+    <div class="glass-card viz-section">
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:20px;">📍 Character Traversal Path</h2>
+      <div id="search-path">
+        <p style="color:var(--text-muted);text-align:center;padding:40px;">
+          Enter a word above to see the Trie traversal path
+        </p>
+      </div>
+    </div>
+
+    <!-- Tree Structure -->
+    <div class="glass-card viz-section">
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:20px;">🌳 Trie Subtree</h2>
+      <div id="tree-display" class="tree-display">
+        <p style="color:var(--text-muted);text-align:center;padding:40px;">Tree visualization appears here</p>
+      </div>
+    </div>
+
+    <!-- Algorithm Steps -->
+    <div class="glass-card viz-section">
+      <div id="algorithm-steps">
+        <p style="color:var(--text-muted);text-align:center;padding:20px;">
+          Algorithm trace will appear after searching a word
+        </p>
+      </div>
+    </div>
+
+    <!-- Insert Word -->
+    <div class="checker-card viz-section">
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:20px;">➕ Insert New Word</h2>
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">
+        Add a new word to the Trie and watch it get inserted — O(n) operation.
+      </p>
+      <div class="viz-controls">
+        <input
+          type="text"
+          id="insert-input"
+          class="text-input"
+          style="flex:1;min-width:200px;"
+          placeholder="New word to insert..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="viz-insert-btn" class="btn btn-primary">Insert Word</button>
+      </div>
+      <div id="insert-result"></div>
+    </div>
+
+    <!-- Trie Preview -->
+    <div class="glass-card viz-section">
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:20px;">📖 How Trie Stores Words</h2>
+      <div id="tree-preview"></div>
+    </div>
+
+    <!-- Trie Concept -->
+    <div class="glass-card">
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:20px;">🧠 Trie Data Structure</h2>
+      <div class="about-grid">
+        <div>
+          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:16px;">
+            A <strong style="color:var(--text-primary);">Trie (Prefix Tree)</strong> is a tree-like data structure
+            where each node represents a character. Words are stored as paths from root to leaf nodes.
+            Each node has up to 26 children (for lowercase English letters).
+          </p>
+          <p style="color:var(--text-secondary);line-height:1.8;">
+            The key advantage: searching "apple" only requires 5 node traversals regardless of
+            whether the dictionary has 100 or 1,000,000 words.
+          </p>
+        </div>
+        <div class="code-block">
+<span class="comment">// Trie Node Structure</span>
+<span class="keyword">class</span> <span class="func">TrieNode</span> {
+  children = {}     <span class="comment">// char → TrieNode</span>
+  isEndOfWord = <span class="keyword">false</span>
+}
+
+<span class="comment">// Search: O(n)</span>
+<span class="func">search</span>(word) {
+  node = <span class="keyword">this</span>.root
+  <span class="keyword">for</span> (char <span class="keyword">of</span> word) {
+    <span class="keyword">if</span> (!node.children[char])
+      <span class="keyword">return</span> <span class="keyword">false</span>
+    node = node.children[char]
+  }
+  <span class="keyword">return</span> node.isEndOfWord
+}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="spell-checker.html">Spell Checker</a>
+        <a href="trie-visualizer.html">Trie Visualizer</a>
+        <a href="about.html">About</a>
+      </div>
+      <p>Spell Checker using Trie Data Structure · College Mini Project</p>
+    </div>
+  </footer>
+
+  <script src="js/dictionary.js"></script>
+  <script src="js/trie.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/visualizer.js"></script>
+</body>
+</html>

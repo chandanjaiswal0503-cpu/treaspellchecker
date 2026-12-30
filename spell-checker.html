@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spell Checker | TrieSpell</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">🔤</div>
+        <span>TrieSpell</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="spell-checker.html" class="active">Spell Checker</a></li>
+        <li><a href="trie-visualizer.html">Trie Visualizer</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="trie-visualizer.html" class="nav-cta">Visualize →</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-title">Spell <span style="background:var(--gradient-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Checker</span></h1>
+      <p class="page-desc">Check words and sentences using Trie-based dictionary lookup</p>
+      <div id="db-status" class="db-badge local">
+        <span class="badge-dot"></span> Loading dictionary...
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom:80px;">
+
+    <!-- Loader -->
+    <div id="loader" class="loader">
+      <div class="loader-spinner"></div>
+      <span>Loading dictionary from MongoDB...</span>
+    </div>
+
+    <!-- Performance Stats -->
+    <div class="perf-panel fade-in">
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value" id="dict-count">—</div>
+        <div class="stat-label">Dictionary Words</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-value" id="checked-count">0</div>
+        <div class="stat-label">Words Checked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-value" id="search-time">—</div>
+        <div class="stat-label">Last Search Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🌳</div>
+        <div class="stat-value">O(n)</div>
+        <div class="stat-label">Trie Search</div>
+        <div class="stat-complexity">Insertion: O(n)</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="word-tab">🔤 Word Checker</button>
+      <button class="tab-btn" data-tab="sentence-tab">📝 Sentence Checker</button>
+    </div>
+
+    <!-- Word Checker Tab -->
+    <div id="word-tab" class="tab-panel active">
+      <div class="checker-card">
+        <div class="input-group">
+          <label class="input-label" for="word-input">Enter one or more words to check</label>
+          <input
+            type="text"
+            id="word-input"
+            class="text-input"
+            placeholder="e.g. apple appl trie speling..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="live-suggestions"></div>
+        </div>
+        <div class="button-group">
+          <button id="check-btn" class="btn btn-primary">✓ Check Spelling</button>
+          <button id="clear-btn" class="btn btn-danger">✗ Clear</button>
+        </div>
+
+        <!-- Result -->
+        <div id="word-result" class="hidden"></div>
+
+        <!-- Inline Trie Path -->
+        <div id="inline-path"></div>
+      </div>
+
+      <!-- Example -->
+      <div class="glass-card" style="margin-top:0;">
+        <h3 style="font-weight:700;margin-bottom:12px;">💡 Try These Examples</h3>
+        <div class="demo-words">
+          <button class="demo-word-btn" onclick="document.getElementById('word-input').value='apple';checkWord()">apple ✓</button>
+          <button class="demo-word-btn" onclick="document.getElementById('word-input').value='appl';checkWord()">appl ✗</button>
+          <button class="demo-word-btn" onclick="document.getElementById('word-input').value='trie';checkWord()">trie ✓</button>
+          <button class="demo-word-btn" onclick="document.getElementById('word-input').value='speling';checkWord()">speling ✗</button>
+          <button class="demo-word-btn" onclick="document.getElementById('word-input').value='javascript';checkWord()">javascript ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sentence Checker Tab -->
+    <div id="sentence-tab" class="tab-panel">
+      <div class="checker-card">
+        <div class="input-group">
+          <label class="input-label" for="sentence-input">Enter a sentence to check</label>
+          <textarea
+            id="sentence-input"
+            class="textarea-input"
+            placeholder="Type a sentence here... e.g. 'The trie data strcture is very efficent for spell cheking.'"
+          ></textarea>
+        </div>
+        <div class="button-group">
+          <button id="check-sentence-btn" class="btn btn-primary">✓ Check Sentence</button>
+          <button id="clear-sentence-btn" class="btn btn-danger">✗ Clear</button>
+        </div>
+
+        <div id="sentence-result" class="hidden"></div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-weight:700;margin-bottom:12px;">💡 Example Sentence</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:12px;">
+          "The trie data strcture is very efficent for spell cheking in computr science."
+        </p>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('sentence-input').value='The trie data strcture is very efficent for spell cheking in computr science.';checkSentence()">
+          Load Example
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="spell-checker.html">Spell Checker</a>
+        <a href="trie-visualizer.html">Trie Visualizer</a>
+        <a href="about.html">About</a>
+      </div>
+      <p>Spell Checker using Trie Data Structure · College Mini Project</p>
+    </div>
+  </footer>
+
+  <script src="js/dictionary.js"></script>
+  <script src="js/trie.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
